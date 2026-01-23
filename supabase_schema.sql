@@ -101,21 +101,36 @@ INSERT INTO storage.buckets (id, name, public)
 VALUES ('pci-documents', 'pci-documents', false)
 ON CONFLICT (id) DO NOTHING;
 
--- Storage policies for authenticated users
-CREATE POLICY "Authenticated users can upload PDFs" ON storage.objects
-  FOR INSERT WITH CHECK (
-    bucket_id = 'pci-documents' 
-    AND auth.role() = 'authenticated'
-  );
+-- =====================================================
+-- SUBSCRIPTIONS & MONETIZATION
+-- =====================================================
 
-CREATE POLICY "Authenticated users can read own PDFs" ON storage.objects
-  FOR SELECT USING (
-    bucket_id = 'pci-documents' 
-    AND auth.role() = 'authenticated'
-  );
+-- 5. SUBSCRIPTIONS TABLE (Senior Edition)
+CREATE TABLE IF NOT EXISTS subscriptions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID REFERENCES auth.users(id) NOT NULL UNIQUE,
+  lemon_squeezy_id TEXT, -- The subscription ID from Lemon Squeezy
+  variant_id TEXT,       -- The Plan ID (e.g. Pro vs Basic)
+  status TEXT NOT NULL CHECK (status IN ('active', 'on_trial', 'past_due', 'cancelled')),
+  renews_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
 
-CREATE POLICY "Authenticated users can delete own PDFs" ON storage.objects
-  FOR DELETE USING (
-    bucket_id = 'pci-documents' 
-    AND auth.role() = 'authenticated'
-  );
+-- Enable RLS
+ALTER TABLE subscriptions ENABLE ROW LEVEL SECURITY;
+
+-- CLEANUP OLD POLICIES
+DROP POLICY IF EXISTS "Users read own subscription" ON subscriptions;
+DROP POLICY IF EXISTS "Users can insert own subscription" ON subscriptions;
+DROP POLICY IF EXISTS "Users can update own subscription" ON subscriptions;
+
+-- 1. SELECT: Users can see their own subscription
+CREATE POLICY "Users read own subscription" ON subscriptions
+  FOR SELECT USING (auth.uid() = user_id);
+
+-- 2. INSERT/UPDATE: HANDLED BY SERVICE ROLE (Webhook)
+-- We disable standard user-led updates for security. 
+-- Only our secure Edge Function (Service Role) can update billing.
+
+

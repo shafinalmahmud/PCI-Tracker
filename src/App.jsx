@@ -4,6 +4,7 @@ import LoginPage from './pages/LoginPage';
 import Dashboard from './pages/Dashboard';
 import CompanyPage from './pages/CompanyPage';
 import QuarterDetail from './pages/QuarterDetail';
+import PricingPage from './pages/PricingPage';
 
 // Protected Route Wrapper
 const PrivateRoute = ({ children }) => {
@@ -35,6 +36,10 @@ const LoginRoute = () => {
   return isAuthenticated ? <Navigate to="/" /> : <LoginPage />;
 };
 
+import Layout from './components/Layout';
+
+// ... existing code ...
+
 function App() {
   return (
     <BrowserRouter>
@@ -43,17 +48,30 @@ function App() {
           <Route path="/login" element={<LoginRoute />} />
           <Route path="/" element={
             <PrivateRoute>
-              <Dashboard />
+              <Layout>
+                <Dashboard />
+              </Layout>
             </PrivateRoute>
           } />
           <Route path="/company/:id" element={
             <PrivateRoute>
-              <CompanyPage />
+              <Layout>
+                <CompanyPage />
+              </Layout>
             </PrivateRoute>
           } />
           <Route path="/quarter/:id" element={
             <PrivateRoute>
-              <QuarterDetail />
+              <Layout>
+                <QuarterDetail />
+              </Layout>
+            </PrivateRoute>
+          } />
+          <Route path="/pricing" element={
+            <PrivateRoute>
+              <Layout>
+                <PricingPage />
+              </Layout>
             </PrivateRoute>
           } />
           {/* Catch all - redirect to dashboard */}

@@ -1,6 +1,94 @@
 import { supabase } from '../lib/supabaseClient';
 
+export class LimitExceededError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'LimitExceededError';
+  }
+}
+
 export const dataService = {
+  // ==================== SUBSCRIPTION & LIMITS ====================
+
+  getSubscription: async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return null;
+
+    let { data, error } = await supabase
+      .from('subscriptions')
+      .select('*')
+      .eq('user_id', user.id)
+      .single();
+
+    // If no subscription exists, create a default FREE trial
+    if (!data && (!error || error.code === 'PGRST116')) {
+      const { data: newSub, error: createError } = await supabase
+        .from('subscriptions')
+        .insert({
+          user_id: user.id,
+          status: 'trial',
+          plan_tier: 'FREE'
+        })
+        .select()
+        .single();
+
+      if (createError) throw createError;
+      data = newSub;
+    } else if (error) {
+      throw error;
+    }
+
+    return data;
+  },
+
+  upgradeSubscription: async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) throw new Error("User not authenticated");
+
+    // Simulate payment processing delay
+    await new Promise(resolve => setTimeout(resolve, 2000));
+
+    // Use upsert to ensure the record exists and is updated
+    const { data, error } = await supabase
+      .from('subscriptions')
+      .upsert({
+        user_id: user.id,
+        status: 'active',
+        plan_tier: 'PRO',
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'user_id' })
+      .select();
+
+    if (error) {
+      console.error("Subscription Error:", error);
+      throw new Error(`Subscription update failed: ${error.message}`);
+    }
+
+    return data && data[0];
+  },
+
+  checkCompanyLimit: async () => {
+    const subscription = await dataService.getSubscription();
+
+    // Limits: FREE = 1, PRO = Unlimited (9999)
+    const limit = subscription.plan_tier === 'PRO' ? 9999 : 1;
+
+    // Get current count
+    const { count, error } = await supabase
+      .from('companies')
+      .select('*', { count: 'exact', head: true });
+
+    if (error) throw error;
+
+    if (count >= limit) {
+      throw new LimitExceededError(
+        `You have reached the limit of ${limit} company for the Free plan. Please upgrade to Pro.`
+      );
+    }
+
+    return true;
+  },
+
   // ==================== COMPANY OPERATIONS ====================
 
   getCompanies: async () => {
@@ -25,6 +113,9 @@ export const dataService = {
   },
 
   createCompany: async (companyData) => {
+    // CHECK LIMIT FIRST
+    await dataService.checkCompanyLimit();
+
     const { data: { user } } = await supabase.auth.getUser();
 
     const { data, error } = await supabase
