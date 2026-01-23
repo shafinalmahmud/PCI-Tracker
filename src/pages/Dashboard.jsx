@@ -105,10 +105,9 @@ const Dashboard = () => {
                                 <span className="text-sm font-medium text-foreground">{count} / {limit}</span>
                             </div>
                             <div className="h-2 w-full rounded-full bg-secondary overflow-hidden">
-                                <motion.div
-                                    initial={{ width: 0 }}
-                                    animate={{ width: `${Math.min(percentUsed, 100)}%` }}
-                                    className={`h-full ${count >= limit ? 'bg-destructive' : 'bg-primary'}`}
+                                <div
+                                    style={{ width: `${Math.min(percentUsed, 100)}%` }}
+                                    className={`h-full transition-all duration-300 ${count >= limit ? 'bg-destructive' : 'bg-primary'}`}
                                 />
                             </div>
                             <p className="mt-4 text-xs text-muted-foreground">

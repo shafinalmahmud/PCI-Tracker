@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
@@ -65,14 +64,9 @@ const Layout = ({ children }) => {
 
             {/* Main Content */}
             <main className="flex-1">
-                <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.4, ease: "easeOut" }}
-                    className="container max-w-screen-2xl px-8 py-12"
-                >
+                <div className="container max-w-screen-2xl px-8 py-12">
                     {children}
-                </motion.div>
+                </div>
             </main>
 
             {/* Footer */}

@@ -81,10 +81,10 @@ const PricingPage = () => {
     return (
         <div className="max-w-5xl mx-auto space-y-16">
             <div className="text-center space-y-4">
-                <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-foreground">
+                <h1 className="text-3xl md:text-4xl font-semibold tracking-tight text-foreground">
                     Simple, Transparent Pricing
                 </h1>
-                <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+                <p className="text-lg text-muted-foreground/80 max-w-2xl mx-auto">
                     Choose the plan that's right for your business. Scalable compliance tracking for teams of all sizes.
                 </p>
             </div>
@@ -99,9 +99,9 @@ const PricingPage = () => {
                 {plans.map((plan) => (
                     <div
                         key={plan.name}
-                        className={`relative flex flex-col p-8 rounded-2xl border transition-all duration-300 ${plan.isPopular
-                                ? 'bg-card border-primary shadow-2xl scale-[1.02] z-10'
-                                : 'bg-background border-border shadow-sm'
+                        className={`relative flex flex-col p-8 rounded-2xl border transition-colors duration-200 ${plan.isPopular
+                            ? 'bg-card border-primary shadow-md z-10'
+                            : 'bg-background border-border shadow-sm'
                             }`}
                     >
                         {plan.isPopular && (

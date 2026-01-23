@@ -22,7 +22,7 @@
     --border: 240 3.7% 20%;
     --input: 240 3.7% 15.9%;
     --ring: 240 4.9% 83.9%;
-    --radius: 0.75rem;
+    --radius: 0.5rem;
   }
 }
 
@@ -39,11 +39,11 @@
 
 /* Premium Utilities */
 .glass {
-  @apply bg-card/50 backdrop-blur-md border border-white/10 shadow-premium;
+  @apply bg-card border border-border/50 shadow-sm;
 }
 
 .premium-card {
-  @apply bg-card border border-border shadow-premium transition-all duration-300 hover:shadow-premium-hover hover:-translate-y-0.5;
+  @apply bg-card border border-border shadow-premium transition-shadow duration-200 hover:shadow-premium-hover;
 }
 
 .btn-premium-primary {

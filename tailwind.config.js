@@ -50,8 +50,8 @@ export default {
                 sans: ['Geist', 'Inter', 'system-ui', 'sans-serif'],
             },
             boxShadow: {
-                premium: '0 0 0 1px rgba(0,0,0,.08), 0 4px 6px rgba(0,0,0,.04)',
-                'premium-hover': '0 0 0 1px rgba(0,0,0,.08), 0 12px 24px rgba(0,0,0,.08)',
+                premium: '0 0 0 1px rgba(0,0,0,.08), 0 2px 4px rgba(0,0,0,.04)',
+                'premium-hover': '0 0 0 1px rgba(0,0,0,.08), 0 4px 8px rgba(0,0,0,.08)',
             }
         },
     },
